@@ -1,20 +1,23 @@
+
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-// getUser() يتحقق من الجلسة لدى خادم Supabase، ولا يكتفي بقراءة الكوكي.
-// استدعِها في كل صفحة داخل /dashboard وكل Server Action لاحقًا.
 export async function requireOwner() {
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  const ownerEmail = process.env.OWNER_EMAIL?.trim().toLowerCase();
 
-  if (
-    error ||
-    !data.user ||
-    !ownerEmail ||
-    data.user.email?.toLowerCase() !== ownerEmail
-  ) {
+  const { data: { user }, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !user) {
     redirect("/login");
   }
-  return data.user;
+
+  const { data: isOwner, error: ownerError } =
+    await supabase.rpc("is_owner");
+
+  if (ownerError || isOwner !== true) {
+    redirect("/login");
+  }
+
+  return user;
 }
