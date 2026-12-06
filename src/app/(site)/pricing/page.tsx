@@ -112,7 +112,7 @@ export default async function PricingPage() {
     const { data, error } = await supabase
       .from("packages")
       .select(
-        "id, name, slug, description, price_iqd, billing_type, features"
+        "id, name, slug, description, price_iqd, billing_type, features, image_url"
       )
       .eq("is_active", true)
       .order("sort_order", { ascending: true });
