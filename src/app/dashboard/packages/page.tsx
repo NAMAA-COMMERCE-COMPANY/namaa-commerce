@@ -153,6 +153,44 @@ setCurrentImageUrl("");
       return;
     }
 
+        let imageUrl = currentImageUrl;
+
+    if (imageFile) {
+      if (imageFile.size > 5 * 1024 * 1024) {
+        setErrorMessage("حجم الصورة يجب ألا يتجاوز 5 ميجابايت.");
+        setSaving(false);
+        return;
+      }
+
+      if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(imageFile.type)) {
+        setErrorMessage("نوع الصورة غير مدعوم.");
+        setSaving(false);
+        return;
+      }
+
+      const fileExt = imageFile.name.split(".").pop()?.toLowerCase() || "jpg";
+      const filePath = `${slug}-${Date.now()}.${fileExt}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("package-images")
+        .upload(filePath, imageFile, {
+          contentType: imageFile.type,
+          cacheControl: "3600",
+        });
+
+      if (uploadError) {
+        setErrorMessage("تعذر رفع الصورة. حاول مرة أخرى.");
+        setSaving(false);
+        return;
+      }
+
+      const { data: publicUrlData } = supabase.storage
+        .from("package-images")
+        .getPublicUrl(filePath);
+
+      imageUrl = publicUrlData.publicUrl;
+    }
+    
     const payload = {
       name,
       slug,
