@@ -81,6 +81,8 @@ const [currentImageUrl, setCurrentImageUrl] = useState("");
 
   function resetForm() {
     setForm(emptyForm);
+    setImageFile(null);
+setCurrentImageUrl("");
     setEditingId(null);
   }
 
