@@ -38,6 +38,8 @@ export default function PackagesPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+const [currentImageUrl, setCurrentImageUrl] = useState("");
 
   async function loadPackages() {
     setLoading(true);
