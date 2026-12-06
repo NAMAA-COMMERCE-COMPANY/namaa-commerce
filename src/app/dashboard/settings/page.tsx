@@ -199,6 +199,9 @@ export default async function SettingsPage({
           حفظ إعدادات الشركة
         </button>
       </form>
+            <div className="mt-8">
+        <ChangePasswordForm />
+      </div>
     </main>
   );
 }
