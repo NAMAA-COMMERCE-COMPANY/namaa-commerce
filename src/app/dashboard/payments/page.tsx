@@ -18,6 +18,7 @@ type Order = {
 type Project = {
   id: string;
   client_id: string;
+  order_id: string | null;
   name: string;
 };
 
@@ -103,7 +104,7 @@ export default function PaymentsPage() {
             notes,
             created_at,
             clients (id, full_name),
-            projects (id, name)
+            projects (id, client_id, order_id, name)
           `)
           .order("created_at", { ascending: false }),
 
@@ -119,7 +120,7 @@ export default function PaymentsPage() {
 
         supabase
           .from("projects")
-          .select("id, client_id, name")
+          .select("id, client_id, order_id, name")
           .order("created_at", { ascending: false }),
       ]);
 
@@ -157,7 +158,9 @@ export default function PaymentsPage() {
       [name]: value,
       ...(name === "client_id"
         ? { order_id: "", project_id: "" }
-        : {}),
+        : name === "order_id"
+          ? { project_id: "" }
+          : {}),
     }));
   }
 
@@ -166,7 +169,11 @@ export default function PaymentsPage() {
   );
 
   const availableProjects = projects.filter(
-    (project) => project.client_id === form.client_id
+    (project) =>
+      project.client_id === form.client_id &&
+      (!form.order_id ||
+        !project.order_id ||
+        project.order_id === form.order_id)
   );
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -196,6 +203,15 @@ export default function PaymentsPage() {
 
     if (form.project_id && selectedProject?.client_id !== form.client_id) {
       setErrorMessage("المشروع المحدد لا يتبع العميل المختار.");
+      return;
+    }
+
+    if (
+      form.order_id &&
+      selectedProject?.order_id &&
+      selectedProject.order_id !== form.order_id
+    ) {
+      setErrorMessage("المشروع المحدد مرتبط بطلب مختلف. اختر الطلب المرتبط بالمشروع.");
       return;
     }
 
