@@ -36,10 +36,8 @@ export async function proxy(request: NextRequest) {
     }
   );
 
-  const {
-    data: { claims },
-    error,
-  } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
+const claims = data?.claims;
 
   response.headers.set("Cache-Control", "private, no-store");
 
