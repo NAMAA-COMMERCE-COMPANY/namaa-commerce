@@ -148,7 +148,7 @@ export default async function PricingPage() {
                 </div>
 
                 <Link
-                  href="/order"
+                  href={`/order?package=${encodeURIComponent(pkg.id)}`}
                   className="block rounded-xl bg-emerald-600 px-6 py-4 text-center font-bold text-white transition hover:bg-emerald-700"
                 >
                   اطلب هذه الباقة
