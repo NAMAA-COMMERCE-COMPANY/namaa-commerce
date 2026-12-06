@@ -33,6 +33,7 @@ function PackageCover({
       </div>
     );
   }
+
   return (
     <div
       className={`relative flex aspect-[16/9] items-center justify-center overflow-hidden ${
@@ -189,62 +190,73 @@ export default async function PricingPage() {
                 key={pkg.id}
                 className="flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
               >
-               <PackageCover
-  slug={pkg.slug}
-  name={pkg.name}
-  imageUrl={pkg.image_url}
-/>
+                <Link
+                  href={`/pricing/${pkg.slug}`}
+                  className="flex flex-1 flex-col"
+                >
+                  <PackageCover
+                    slug={pkg.slug}
+                    name={pkg.name}
+                    imageUrl={pkg.image_url}
+                  />
 
-                <div className="flex flex-1 flex-col p-8">
-                  <h3 className="mb-3 text-2xl font-bold text-navy">
-                    {pkg.name}
-                  </h3>
+                  <div className="flex flex-1 flex-col p-8">
+                    <h3 className="mb-3 text-2xl font-bold text-navy">
+                      {pkg.name}
+                    </h3>
 
-                  <p className="min-h-16 leading-8 text-gray-600">
-                    {pkg.description || "باقة مصممة لتلبية احتياجات مشروعك."}
-                  </p>
-
-                  <div className="my-6 border-y border-gray-100 py-6">
-                    <p className="text-3xl font-bold text-emerald-700">
-                      {numberFormat.format(Number(pkg.price_iqd))}
-                      <span className="mr-2 text-base font-medium text-gray-500">
-                        د.ع
-                      </span>
+                    <p className="min-h-16 leading-8 text-gray-600">
+                      {pkg.description || "باقة مصممة لتلبية احتياجات مشروعك."}
                     </p>
 
-                    <p className="mt-2 text-sm text-gray-500">
-                      {billingLabels[pkg.billing_type] || pkg.billing_type}
-                    </p>
-                  </div>
-
-                  <div className="mb-8 flex-1">
-                    <h4 className="mb-4 font-bold text-navy">
-                      مميزات الباقة
-                    </h4>
-
-                    {Array.isArray(pkg.features) &&
-                    pkg.features.length > 0 ? (
-                      <ul className="space-y-3 text-sm leading-7 text-gray-600">
-                        {pkg.features.map((feature, index) => (
-                          <li key={index} className="flex gap-2">
-                            <span className="font-bold text-emerald-600">
-                              ✓
-                            </span>
-                            <span>
-                              {typeof feature === "string"
-                                ? feature
-                                : JSON.stringify(feature)}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-sm text-gray-500">
-                        تواصل معنا لمعرفة تفاصيل الباقة.
+                    <div className="my-6 border-y border-gray-100 py-6">
+                      <p className="text-3xl font-bold text-emerald-700">
+                        {numberFormat.format(Number(pkg.price_iqd))}
+                        <span className="mr-2 text-base font-medium text-gray-500">
+                          د.ع
+                        </span>
                       </p>
-                    )}
-                  </div>
 
+                      <p className="mt-2 text-sm text-gray-500">
+                        {billingLabels[pkg.billing_type] || pkg.billing_type}
+                      </p>
+                    </div>
+
+                    <div className="mb-8 flex-1">
+                      <h4 className="mb-4 font-bold text-navy">
+                        مميزات الباقة
+                      </h4>
+
+                      {Array.isArray(pkg.features) &&
+                      pkg.features.length > 0 ? (
+                        <ul className="space-y-3 text-sm leading-7 text-gray-600">
+                          {pkg.features.map((feature, index) => (
+                            <li key={index} className="flex gap-2">
+                              <span className="font-bold text-emerald-600">
+                                ✓
+                              </span>
+                              <span>
+                                {typeof feature === "string"
+                                  ? feature
+                                  : JSON.stringify(feature)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-sm text-gray-500">
+                          تواصل معنا لمعرفة تفاصيل الباقة.
+                        </p>
+                      )}
+                    </div>
+
+                    <p className="mt-auto text-center font-bold text-emerald-700">
+                      عرض تفاصيل الباقة ←
+                    </p>
+                  </div>
+                </Link>
+
+                <div className="px-8 pb-8">
                   <Link
                     href={`/order?package=${encodeURIComponent(pkg.id)}`}
                     className="block rounded-xl bg-emerald-600 px-6 py-4 text-center font-bold text-white transition hover:bg-emerald-700"
