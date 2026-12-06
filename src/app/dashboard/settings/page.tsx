@@ -9,8 +9,10 @@ async function updateCompanySettings(formData: FormData) {
 
   const supabase = await createClient();
 
-  const { data: { user }, error: userError } =
-    await supabase.auth.getUser();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
 
   if (userError || !user) {
     redirect("/login");
@@ -23,13 +25,20 @@ async function updateCompanySettings(formData: FormData) {
     redirect("/login");
   }
 
-  const companyName = String(formData.get("company_name") || "").trim();
+  const companyName = String(
+    formData.get("company_name") || ""
+  ).trim();
+
   const phone = String(formData.get("phone") || "").trim();
   const email = String(formData.get("email") || "").trim();
   const address = String(formData.get("address") || "").trim();
   const website = String(formData.get("website") || "").trim();
 
   if (companyName.length < 2 || companyName.length > 150) {
+    redirect("/dashboard/settings?error=1");
+  }
+
+  if (phone.length > 30 || address.length > 500 || website.length > 500) {
     redirect("/dashboard/settings?error=1");
   }
 
@@ -40,6 +49,7 @@ async function updateCompanySettings(formData: FormData) {
   if (website) {
     try {
       const url = new URL(website);
+
       if (url.protocol !== "http:" && url.protocol !== "https:") {
         redirect("/dashboard/settings?error=1");
       }
@@ -65,6 +75,8 @@ async function updateCompanySettings(formData: FormData) {
   }
 
   revalidatePath("/dashboard/settings");
+  revalidatePath("/", "layout");
+
   redirect("/dashboard/settings?saved=1");
 }
 
@@ -84,124 +96,197 @@ export default async function SettingsPage({
 
   if (error || !settings) {
     return (
-      <main dir="rtl">
-        <h1 className="text-2xl font-bold text-navy">الإعدادات</h1>
-        <p className="mt-4 text-red-600">
-          تعذر تحميل إعدادات الشركة.
-        </p>
+      <main dir="rtl" className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-bold text-navy">
+            إعدادات الشركة
+          </h1>
+          <p className="mt-2 text-sm text-navy/60">
+            إدارة بيانات الشركة وأمان الحساب.
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-5">
+          <p className="font-semibold text-red-700">
+            تعذر تحميل إعدادات الشركة.
+          </p>
+          <p className="mt-2 text-sm text-red-600">
+            تحقق من اتصال قاعدة البيانات ووجود سجل إعدادات الشركة.
+          </p>
+        </div>
       </main>
     );
   }
 
-  return (
-    <main dir="rtl">
-      <h1 className="text-2xl font-bold text-navy">الإعدادات</h1>
+  const inputClass =
+    "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-navy outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 
-      <p className="mt-1 text-sm text-navy/60">
-        إدارة معلومات شركة نماء كومرس
-      </p>
+  const labelClass =
+    "mb-2 block text-sm font-semibold text-navy";
+
+  return (
+    <main dir="rtl" className="space-y-8 pb-10">
+      <div>
+        <h1 className="text-2xl font-bold text-navy">
+          إعدادات الشركة
+        </h1>
+        <p className="mt-2 text-sm text-navy/60">
+          إدارة معلومات شركة نماء كومرس وإعدادات أمان الحساب.
+        </p>
+      </div>
 
       {params.saved === "1" && (
-        <p className="mt-4 rounded-xl bg-green-100 p-3 text-sm text-green-700">
+        <div
+          role="status"
+          className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-700"
+        >
           تم حفظ إعدادات الشركة بنجاح.
-        </p>
+        </div>
       )}
 
       {params.error === "1" && (
-        <p className="mt-4 rounded-xl bg-red-100 p-3 text-sm text-red-700">
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700"
+        >
           تعذر حفظ الإعدادات. تحقق من البيانات وحاول مجدداً.
-        </p>
+        </div>
       )}
 
-      <form
-        action={updateCompanySettings}
-        className="mt-6 max-w-2xl space-y-5 rounded-2xl bg-white p-6 shadow-sm"
-      >
-        <h2 className="text-lg font-bold text-navy">
-          معلومات الشركة
-        </h2>
+      <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <div className="border-b border-gray-100 p-5 sm:p-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-xl">
+              🏢
+            </div>
 
-        <div>
-          <label className="mb-2 block text-sm font-medium text-navy">
-            اسم الشركة
-          </label>
-          <input
-            name="company_name"
-            type="text"
-            required
-            minLength={2}
-            maxLength={150}
-            defaultValue={settings.company_name}
-            className="w-full rounded-xl border border-gray-200 p-3 outline-none focus:border-blue-500"
-          />
+            <div>
+              <h2 className="font-bold text-navy">
+                معلومات الشركة
+              </h2>
+              <p className="mt-1 text-xs text-navy/50">
+                البيانات الأساسية التي تظهر للعملاء.
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div>
-          <label className="mb-2 block text-sm font-medium text-navy">
-            رقم الهاتف
-          </label>
-          <input
-            name="phone"
-            type="tel"
-            maxLength={30}
-            defaultValue={settings.phone || ""}
-            dir="ltr"
-            className="w-full rounded-xl border border-gray-200 p-3 outline-none focus:border-blue-500"
-          />
+        <form action={updateCompanySettings} className="space-y-5 p-5 sm:p-6">
+          <div>
+            <label htmlFor="company_name" className={labelClass}>
+              اسم الشركة *
+            </label>
+            <input
+              id="company_name"
+              name="company_name"
+              type="text"
+              required
+              minLength={2}
+              maxLength={150}
+              defaultValue={settings.company_name}
+              placeholder="NAMAA COMMERCE"
+              className={inputClass}
+            />
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="phone" className={labelClass}>
+                رقم الهاتف
+              </label>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                maxLength={30}
+                defaultValue={settings.phone || ""}
+                placeholder="+964..."
+                dir="ltr"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="email" className={labelClass}>
+                البريد الإلكتروني
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                maxLength={254}
+                defaultValue={settings.email || ""}
+                placeholder="info@example.com"
+                dir="ltr"
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="address" className={labelClass}>
+              عنوان الشركة
+            </label>
+            <textarea
+              id="address"
+              name="address"
+              maxLength={500}
+              rows={3}
+              defaultValue={settings.address || ""}
+              placeholder="أدخل عنوان الشركة..."
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="website" className={labelClass}>
+              الموقع الإلكتروني
+            </label>
+            <input
+              id="website"
+              name="website"
+              type="url"
+              maxLength={500}
+              placeholder="https://example.com"
+              defaultValue={settings.website || ""}
+              dir="ltr"
+              className={inputClass}
+            />
+          </div>
+
+          <div className="flex justify-start border-t border-gray-100 pt-5">
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-navy px-6 py-3 text-sm font-bold text-white transition hover:opacity-90 sm:w-auto"
+            >
+              حفظ معلومات الشركة
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <div className="border-b border-gray-100 p-5 sm:p-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-xl">
+              🔒
+            </div>
+
+            <div>
+              <h2 className="font-bold text-navy">
+                أمان الحساب
+              </h2>
+              <p className="mt-1 text-xs text-navy/50">
+                تغيير كلمة مرور حساب الإدارة.
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div>
-          <label className="mb-2 block text-sm font-medium text-navy">
-            البريد الإلكتروني
-          </label>
-          <input
-            name="email"
-            type="email"
-            maxLength={254}
-            defaultValue={settings.email || ""}
-            dir="ltr"
-            className="w-full rounded-xl border border-gray-200 p-3 outline-none focus:border-blue-500"
-          />
+        <div className="p-5 sm:p-6">
+          <ChangePasswordForm />
         </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-medium text-navy">
-            عنوان الشركة
-          </label>
-          <textarea
-            name="address"
-            maxLength={500}
-            rows={3}
-            defaultValue={settings.address || ""}
-            className="w-full rounded-xl border border-gray-200 p-3 outline-none focus:border-blue-500"
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-medium text-navy">
-            الموقع الإلكتروني
-          </label>
-          <input
-            name="website"
-            type="url"
-            maxLength={500}
-            placeholder="https://example.com"
-            defaultValue={settings.website || ""}
-            dir="ltr"
-            className="w-full rounded-xl border border-gray-200 p-3 outline-none focus:border-blue-500"
-          />
-        </div>
-
-        <button
-          type="submit"
-          className="w-full rounded-xl bg-navy px-5 py-3 font-semibold text-white hover:opacity-90"
-        >
-          حفظ إعدادات الشركة
-        </button>
-      </form>
-            <div className="mt-8">
-        <ChangePasswordForm />
-      </div>
+      </section>
     </main>
   );
 }
