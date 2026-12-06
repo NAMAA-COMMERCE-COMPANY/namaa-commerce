@@ -1,4 +1,3 @@
-
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
@@ -211,13 +210,20 @@ export default function PaymentsPage() {
       selectedProject?.order_id &&
       selectedProject.order_id !== form.order_id
     ) {
-      setErrorMessage("المشروع المحدد مرتبط بطلب مختلف. اختر الطلب المرتبط بالمشروع.");
+      setErrorMessage(
+        "المشروع المحدد مرتبط بطلب مختلف. اختر الطلب المرتبط بالمشروع."
+      );
       return;
     }
 
     setSaving(true);
     setMessage("");
     setErrorMessage("");
+
+    const paymentDate =
+      form.paid_at
+        ? new Date(`${form.paid_at}T00:00:00`).toISOString()
+        : null;
 
     const payload = {
       client_id: form.client_id,
@@ -228,10 +234,10 @@ export default function PaymentsPage() {
       status: form.status,
       paid_at:
         form.status === "paid"
-          ? form.paid_at
-            ? new Date(`${form.paid_at}T00:00:00`).toISOString()
-            : new Date().toISOString()
-          : null,
+          ? paymentDate || new Date().toISOString()
+          : form.status === "refunded" && editingId
+            ? paymentDate
+            : null,
       reference: form.reference.trim() || null,
       notes: form.notes.trim() || null,
     };
@@ -298,19 +304,19 @@ export default function PaymentsPage() {
   }
 
   const totalPaid = payments
-  .filter((payment) => payment.status === "paid")
-  .reduce((sum, payment) => sum + Number(payment.amount_iqd), 0);
+    .filter((payment) => payment.status === "paid")
+    .reduce((sum, payment) => sum + Number(payment.amount_iqd), 0);
 
-const totalRefunded = payments
-  .filter((payment) => payment.status === "refunded")
-  .reduce((sum, payment) => sum + Number(payment.amount_iqd), 0);
+  const totalRefunded = payments
+    .filter((payment) => payment.status === "refunded")
+    .reduce((sum, payment) => sum + Number(payment.amount_iqd), 0);
 
-const totalNet = totalPaid - totalRefunded;
+  const totalNet = totalPaid - totalRefunded;
 
-const totalPending = payments
-  .filter((payment) => payment.status === "pending")
-  .reduce((sum, payment) => sum + Number(payment.amount_iqd), 0);
-  
+  const totalPending = payments
+    .filter((payment) => payment.status === "pending")
+    .reduce((sum, payment) => sum + Number(payment.amount_iqd), 0);
+
   return (
     <main dir="rtl" className="space-y-6">
       <div>
@@ -320,11 +326,20 @@ const totalPending = payments
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl bg-white p-5 shadow-sm">
           <p className="text-sm text-navy/60">إجمالي المدفوعات المستلمة</p>
           <p className="mt-2 text-2xl font-bold text-green-700">
             {numberFormat.format(totalPaid)} د.ع
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-white p-5 shadow-sm">
+          <p className="text-sm text-navy/60">
+            صافي الإيرادات بعد الاسترداد
+          </p>
+          <p className="mt-2 text-2xl font-bold text-blue-700">
+            {numberFormat.format(totalNet)} د.ع
           </p>
         </div>
 
