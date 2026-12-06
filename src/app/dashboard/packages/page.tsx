@@ -89,6 +89,9 @@ setCurrentImageUrl("");
   function editPackage(pkg: Package) {
     setEditingId(pkg.id);
 
+    setImageFile(null);
+    setCurrentImageUrl(pkg.image_url || "");
+    
     setForm({
       name: pkg.name,
       slug: pkg.slug,
