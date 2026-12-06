@@ -189,7 +189,11 @@ export default async function PricingPage() {
                 key={pkg.id}
                 className="flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
               >
-                <PackageCover slug={pkg.slug} name={pkg.name} />
+               <PackageCover
+  slug={pkg.slug}
+  name={pkg.name}
+  imageUrl={pkg.image_url}
+/>
 
                 <div className="flex flex-1 flex-col p-8">
                   <h3 className="mb-3 text-2xl font-bold text-navy">
