@@ -13,7 +13,8 @@ type Package = {
   billing_type: string;
   features: string[];
   is_active: boolean;
-  sort_order: number;
+    sort_order: number;
+  image_url: string | null;
 };
 
 const emptyForm = {
