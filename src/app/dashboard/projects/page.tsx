@@ -524,19 +524,28 @@ export default function ProjectsPage() {
                       </td>
 
                       <td className="p-3">
-                        {project.store_url ? (
-                          <a
-                            href={project.store_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-blue-600"
-                          >
-                            فتح المتجر
-                          </a>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
+  <div className="flex flex-col gap-2">
+    <a
+      href={`/shop/${project.id}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="font-medium text-emerald-700"
+    >
+      فتح المتجر العام
+    </a>
+
+    {project.store_url && (
+      <a
+        href={project.store_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-xs text-blue-600"
+      >
+        فتح الدومين الخاص
+      </a>
+    )}
+  </div>
+</td>
 
                       <td className="p-3">
                         <div className="flex gap-2">
