@@ -351,7 +351,7 @@ export default function StoreRequestsPage() {
             >
               <option value="new">جديد</option>
               <option value="contacted">تم التواصل</option>
-              <option value="converted">تحول إلى عميل</option>
+              <option value="converted" disabled>تحول إلى عميل</option>
               <option value="rejected">مرفوض</option>
             </select>
           </div>
