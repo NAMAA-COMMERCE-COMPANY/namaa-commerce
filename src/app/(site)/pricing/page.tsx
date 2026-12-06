@@ -1,8 +1,6 @@
 
-"use client";
-
-import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
 
 type Package = {
   id: string;
@@ -13,39 +11,29 @@ type Package = {
   features: unknown;
 };
 
-export default function PricingPage() {
-  const [packages, setPackages] = useState<Package[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+export default async function PricingPage() {
+  let packages: Package[] = [];
+  let errorMessage = "";
 
-  useEffect(() => {
-    async function loadPackages() {
-      try {
-        const supabase = createClient();
+  try {
+    const supabase = await createClient();
 
-        const { data, error } = await supabase
-          .from("packages")
-          .select(
-            "id, name, description, price_iqd, billing_type, features"
-          )
-          .eq("is_active", true)
-          .order("sort_order", { ascending: true });
+    const { data, error } = await supabase
+      .from("packages")
+      .select(
+        "id, name, description, price_iqd, billing_type, features"
+      )
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true });
 
-        if (error) {
-          setError("تعذر تحميل الباقات حالياً.");
-          return;
-        }
-
-        setPackages((data || []) as Package[]);
-      } catch {
-        setError("حدث خطأ أثناء الاتصال. يرجى المحاولة لاحقاً.");
-      } finally {
-        setLoading(false);
-      }
+    if (error) {
+      errorMessage = "تعذر تحميل الباقات حالياً.";
+    } else {
+      packages = (data || []) as Package[];
     }
-
-    loadPackages();
-  }, []);
+  } catch {
+    errorMessage = "حدث خطأ أثناء الاتصال. يرجى المحاولة لاحقاً.";
+  }
 
   const numberFormat = new Intl.NumberFormat("ar-IQ");
 
@@ -85,19 +73,13 @@ export default function PricingPage() {
           </p>
         </div>
 
-        {loading && (
-          <p className="py-12 text-center text-navy/60">
-            جارٍ تحميل الباقات...
-          </p>
-        )}
-
-        {error && (
+        {errorMessage && (
           <p className="rounded-xl bg-red-50 p-5 text-center text-red-700">
-            {error}
+            {errorMessage}
           </p>
         )}
 
-        {!loading && !error && packages.length === 0 && (
+        {!errorMessage && packages.length === 0 && (
           <div className="rounded-2xl bg-white p-10 text-center shadow-sm">
             <h3 className="mb-3 text-xl font-bold text-navy">
               لا توجد باقات متاحة حالياً
@@ -109,7 +91,7 @@ export default function PricingPage() {
           </div>
         )}
 
-        {!loading && !error && packages.length > 0 && (
+        {!errorMessage && packages.length > 0 && (
           <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
             {packages.map((pkg) => (
               <div
@@ -165,12 +147,12 @@ export default function PricingPage() {
                   )}
                 </div>
 
-                <a
+                <Link
                   href="/order"
                   className="block rounded-xl bg-emerald-600 px-6 py-4 text-center font-bold text-white transition hover:bg-emerald-700"
                 >
                   اطلب هذه الباقة
-                </a>
+                </Link>
               </div>
             ))}
           </div>
