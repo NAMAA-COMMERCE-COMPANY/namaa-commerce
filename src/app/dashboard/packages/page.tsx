@@ -61,7 +61,9 @@ export default function PackagesPage() {
   }, []);
 
   function handleChange(
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
   ) {
     const { name, value, type } = e.target;
 
@@ -117,8 +119,22 @@ export default function PackagesPage() {
     const price = Number(form.price_iqd);
     const sortOrder = Number(form.sort_order);
 
-    if (!name || !slug || !Number.isFinite(price) || price < 0) {
-      setErrorMessage("يرجى إدخال بيانات صحيحة.");
+    if (name.length < 2 || name.length > 100) {
+      setErrorMessage("اسم الباقة يجب أن يكون بين حرفين و100 حرف.");
+      setSaving(false);
+      return;
+    }
+
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
+      setErrorMessage(
+        "الرابط المختصر يجب أن يحتوي على أحرف إنجليزية صغيرة وأرقام وشرطة (-) فقط، ولا يبدأ أو ينتهي بشرطة."
+      );
+      setSaving(false);
+      return;
+    }
+
+    if (!Number.isFinite(price) || price < 0) {
+      setErrorMessage("يرجى إدخال سعر صحيح لا يقل عن صفر.");
       setSaving(false);
       return;
     }
@@ -271,10 +287,14 @@ export default function PackagesPage() {
             value={form.name}
             onChange={handleChange}
             required
-            maxLength={150}
+            minLength={2}
+            maxLength={100}
             placeholder="مثال: الباقة الاحترافية"
             className="w-full rounded-xl border p-3 outline-none focus:border-blue-500"
           />
+          <p className="mt-1 text-xs text-navy/50">
+            يجب أن يكون الاسم بين حرفين و100 حرف.
+          </p>
         </div>
 
         <div>
@@ -291,6 +311,9 @@ export default function PackagesPage() {
             dir="ltr"
             className="w-full rounded-xl border p-3 outline-none focus:border-blue-500"
           />
+          <p className="mt-1 text-xs text-navy/50">
+            استخدم أحرفاً إنجليزية صغيرة وأرقاماً وشرطة (-) فقط.
+          </p>
         </div>
 
         <div>
