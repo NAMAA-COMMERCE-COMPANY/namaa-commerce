@@ -381,9 +381,16 @@ ${orderLines}
                 )}
 
                 <div className="p-5">
-                  <h3 className="text-xl font-bold text-slate-900">
-                    {product.name}
-                  </h3>
+                  <button
+  type="button"
+  onClick={(e) => {
+    e.stopPropagation();
+    setSelectedProduct(product);
+  }}
+  className="text-right text-xl font-bold text-slate-900 hover:text-emerald-700"
+>
+  {product.name}
+</button>
 
                   {product.description && (
                     <p className="mt-2 min-h-12 text-sm leading-7 text-slate-500">
