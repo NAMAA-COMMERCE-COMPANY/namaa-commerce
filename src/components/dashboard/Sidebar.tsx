@@ -25,6 +25,7 @@ const links = [
   { href: "/dashboard/store-requests", label: "طلبات المتاجر", icon: Store },
   { href: "/dashboard/orders", label: "الطلبات", icon: ShoppingCart },
   { href: "/dashboard/projects", label: "المشاريع", icon: FolderKanban },
+  { href: "/dashboard/store-access", label: "إدارة متاجر العملاء", icon: Store },
   { href: "/dashboard/payments", label: "المدفوعات", icon: Wallet },
   { href: "/dashboard/packages", label: "الباقات", icon: Package },
   { href: "/dashboard/settings", label: "الإعدادات", icon: Settings },
