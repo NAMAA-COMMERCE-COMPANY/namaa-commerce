@@ -339,6 +339,37 @@ setCurrentImageUrl("");
           />
         </div>
 
+                <div>
+          <label className="mb-2 block text-sm font-medium">
+            صورة الباقة
+          </label>
+
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            onChange={(e) =>
+              setImageFile(e.target.files?.[0] || null)
+            }
+            className="w-full rounded-xl border p-3"
+          />
+
+          <p className="mt-1 text-xs text-navy/50">
+            اختر صورة من هاتفك، بحد أقصى 5 ميجابايت.
+          </p>
+
+          {(imageFile || currentImageUrl) && (
+            <img
+              src={
+                imageFile
+                  ? URL.createObjectURL(imageFile)
+                  : currentImageUrl
+              }
+              alt="صورة الباقة"
+              className="mt-3 h-40 w-full rounded-xl object-cover"
+            />
+          )}
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-2 block text-sm font-medium">
