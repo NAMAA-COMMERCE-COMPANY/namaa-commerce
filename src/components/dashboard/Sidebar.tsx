@@ -1,12 +1,14 @@
+
 import Link from "next/link";
 import {
   LayoutDashboard, Users, ShoppingCart, FolderKanban,
-  Wallet, Package, Settings,
+  Wallet, Package, Settings, Store,
 } from "lucide-react";
 
 const links = [
   { href: "/dashboard", label: "نظرة عامة", icon: LayoutDashboard },
   { href: "/dashboard/clients", label: "العملاء", icon: Users },
+  { href: "/dashboard/store-requests", label: "طلبات المتاجر", icon: Store },
   { href: "/dashboard/orders", label: "الطلبات", icon: ShoppingCart },
   { href: "/dashboard/projects", label: "المشاريع", icon: FolderKanban },
   { href: "/dashboard/payments", label: "المدفوعات", icon: Wallet },
@@ -23,7 +25,8 @@ export default function Sidebar() {
       <nav className="flex gap-1 overflow-x-auto px-2 pb-2 md:block md:space-y-1 md:overflow-visible">
         {links.map(({ href, label, icon: Icon }) => (
           <Link
-            key={href} href={href}
+            key={href}
+            href={href}
             className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
           >
             <Icon size={18} className="text-mint" /> {label}
