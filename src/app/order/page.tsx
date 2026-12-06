@@ -1,3 +1,4 @@
+
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
@@ -11,8 +12,6 @@ type Package = {
 };
 
 export default function OrderPage() {
-  const supabase = createClient();
-
   const [packages, setPackages] = useState<Package[]>([]);
   const [loadingPackages, setLoadingPackages] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -32,24 +31,32 @@ export default function OrderPage() {
 
   useEffect(() => {
     async function loadPackages() {
-      const { data, error } = await supabase
-        .from("packages")
-        .select("id, name, price_iqd, billing_type")
-        .eq("is_active", true)
-        .order("sort_order", { ascending: true });
+      try {
+        const supabase = createClient();
 
-      if (!error && data) {
-        setPackages(data as Package[]);
+        const { data, error } = await supabase
+          .from("packages")
+          .select("id, name, price_iqd, billing_type")
+          .eq("is_active", true)
+          .order("sort_order", { ascending: true });
+
+        if (!error && data) {
+          setPackages(data as Package[]);
+        }
+      } catch {
+        console.error("Failed to load packages");
+      } finally {
+        setLoadingPackages(false);
       }
-
-      setLoadingPackages(false);
     }
 
     loadPackages();
   }, []);
 
   function handleChange(
-    event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    event: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >
   ) {
     setForm({
       ...form,
@@ -64,36 +71,42 @@ export default function OrderPage() {
     setErrorMessage("");
     setSuccess(false);
 
-    const { error } = await supabase.from("store_requests").insert({
-      full_name: form.full_name.trim(),
-      phone: form.phone.trim(),
-      email: form.email.trim() || null,
-      business_name: form.business_name.trim(),
-      business_type: form.business_type || null,
-      city: form.city.trim() || null,
-      package_id: form.package_id || null,
-      message: form.message.trim() || null,
-    });
+    try {
+      const supabase = createClient();
 
-    setSubmitting(false);
+      const { error } = await supabase.from("store_requests").insert({
+        full_name: form.full_name.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim() || null,
+        business_name: form.business_name.trim(),
+        business_type: form.business_type || null,
+        city: form.city.trim() || null,
+        package_id: form.package_id || null,
+        message: form.message.trim() || null,
+      });
 
-    if (error) {
-      setErrorMessage("تعذر إرسال الطلب. يرجى المحاولة مرة أخرى.");
-      return;
+      if (error) {
+        setErrorMessage("تعذر إرسال الطلب. يرجى المحاولة مرة أخرى.");
+        return;
+      }
+
+      setSuccess(true);
+
+      setForm({
+        full_name: "",
+        phone: "",
+        email: "",
+        business_name: "",
+        business_type: "",
+        city: "",
+        package_id: "",
+        message: "",
+      });
+    } catch {
+      setErrorMessage("حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى.");
+    } finally {
+      setSubmitting(false);
     }
-
-    setSuccess(true);
-
-    setForm({
-      full_name: "",
-      phone: "",
-      email: "",
-      business_name: "",
-      business_type: "",
-      city: "",
-      package_id: "",
-      message: "",
-    });
   }
 
   return (
@@ -214,12 +227,15 @@ export default function OrderPage() {
               className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 outline-none focus:border-emerald-600"
             >
               <option value="">
-                {loadingPackages ? "جاري تحميل الباقات..." : "اختر الباقة (اختياري)"}
+                {loadingPackages
+                  ? "جاري تحميل الباقات..."
+                  : "اختر الباقة (اختياري)"}
               </option>
 
               {packages.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.name} - {Number(item.price_iqd).toLocaleString("en-US")} د.ع
+                  {item.name} -{" "}
+                  {Number(item.price_iqd).toLocaleString("en-US")} د.ع
                 </option>
               ))}
             </select>
