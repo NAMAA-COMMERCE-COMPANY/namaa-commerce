@@ -203,6 +203,7 @@ setCurrentImageUrl("");
         .filter(Boolean),
       is_active: form.is_active,
       sort_order: sortOrder,
+      image_url: imageUrl || null,
     };
 
     const result = editingId
