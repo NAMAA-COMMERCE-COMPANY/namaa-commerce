@@ -298,13 +298,19 @@ export default function PaymentsPage() {
   }
 
   const totalPaid = payments
-    .filter((payment) => payment.status === "paid")
-    .reduce((sum, payment) => sum + Number(payment.amount_iqd), 0);
+  .filter((payment) => payment.status === "paid")
+  .reduce((sum, payment) => sum + Number(payment.amount_iqd), 0);
 
-  const totalPending = payments
-    .filter((payment) => payment.status === "pending")
-    .reduce((sum, payment) => sum + Number(payment.amount_iqd), 0);
+const totalRefunded = payments
+  .filter((payment) => payment.status === "refunded")
+  .reduce((sum, payment) => sum + Number(payment.amount_iqd), 0);
 
+const totalNet = totalPaid - totalRefunded;
+
+const totalPending = payments
+  .filter((payment) => payment.status === "pending")
+  .reduce((sum, payment) => sum + Number(payment.amount_iqd), 0);
+  
   return (
     <main dir="rtl" className="space-y-6">
       <div>
