@@ -10,6 +10,7 @@ type Package = {
   price_iqd: number;
   billing_type: string;
   features: unknown;
+  image_url: string | null;
 };
 
 function PackageCover({ slug, name }: { slug: string; name: string }) {
