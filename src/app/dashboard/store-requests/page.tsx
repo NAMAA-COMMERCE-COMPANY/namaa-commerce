@@ -83,9 +83,6 @@ export default function StoreRequestsPage() {
   async function saveChanges() {
     if (!selected) return;
 
-async function saveChanges() {
-    if (!selected) return;
-
     if (status === "converted" && selected.status !== "converted") {
       setErrorMessage(
         "لا يمكن تحويل الطلب يدوياً. استخدم زر تحويل إلى عميل وإنشاء طلب."
