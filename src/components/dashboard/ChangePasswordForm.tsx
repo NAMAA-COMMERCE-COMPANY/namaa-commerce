@@ -30,23 +30,28 @@ export default function ChangePasswordForm() {
 
     setLoading(true);
 
-    const supabase = createClient();
+    try {
+      const supabase = createClient();
 
-    const { error } = await supabase.auth.updateUser({
-      password,
-    });
+      const { error } = await supabase.auth.updateUser({
+        password,
+      });
 
-    setLoading(false);
+      if (error) {
+        setIsError(true);
+        setMessage("تعذر تغيير كلمة المرور. حاول مرة أخرى.");
+        return;
+      }
 
-    if (error) {
+      setPassword("");
+      setConfirmPassword("");
+      setMessage("تم تغيير كلمة المرور بنجاح.");
+    } catch {
       setIsError(true);
-      setMessage("تعذر تغيير كلمة المرور. حاول مرة أخرى.");
-      return;
+      setMessage("حدث خطأ في الاتصال. تحقق من الإنترنت وحاول مجدداً.");
+    } finally {
+      setLoading(false);
     }
-
-    setPassword("");
-    setConfirmPassword("");
-    setMessage("تم تغيير كلمة المرور بنجاح.");
   }
 
   return (
@@ -91,7 +96,10 @@ export default function ChangePasswordForm() {
       </div>
 
       {message && (
-        <p className={`text-sm ${isError ? "text-red-600" : "text-green-600"}`}>
+        <p
+          role={isError ? "alert" : "status"}
+          className={`text-sm ${isError ? "text-red-600" : "text-green-600"}`}
+        >
           {message}
         </p>
       )}
