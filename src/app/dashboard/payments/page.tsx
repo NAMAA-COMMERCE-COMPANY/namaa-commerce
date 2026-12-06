@@ -13,10 +13,7 @@ export default async function PaymentsPage() {
       status,
       paid_at,
       reference,
-      notes,
-      created_at,
       clients (full_name),
-      orders (id),
       projects (name)
     `)
     .order("created_at", { ascending: false });
@@ -37,17 +34,16 @@ export default async function PaymentsPage() {
   const statusLabels: Record<string, string> = {
     pending: "قيد الانتظار",
     paid: "مدفوع",
-    completed: "مكتمل",
-    failed: "فشل",
-    cancelled: "ملغي",
     refunded: "مسترد",
+    failed: "فشل",
   };
 
   const methodLabels: Record<string, string> = {
     cash: "نقداً",
     bank_transfer: "تحويل مصرفي",
-    zaincash: "زين كاش",
+    mobile_wallet: "محفظة إلكترونية",
     card: "بطاقة",
+    other: "أخرى",
   };
 
   const formatDate = (date: string | null) =>
