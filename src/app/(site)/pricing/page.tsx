@@ -13,7 +13,26 @@ type Package = {
   image_url: string | null;
 };
 
-function PackageCover({ slug, name }: { slug: string; name: string }) {
+function PackageCover({
+  slug,
+  name,
+  imageUrl,
+}: {
+  slug: string;
+  name: string;
+  imageUrl: string | null;
+}) {
+  if (imageUrl) {
+    return (
+      <div className="aspect-[16/9] overflow-hidden">
+        <img
+          src={imageUrl}
+          alt={`صورة ${name}`}
+          className="h-full w-full object-cover"
+        />
+      </div>
+    );
+  }
   return (
     <div
       className={`relative flex aspect-[16/9] items-center justify-center overflow-hidden ${
