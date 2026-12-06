@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -35,6 +34,7 @@ export default function StoreRequestsPage() {
   const [ownerNotes, setOwnerNotes] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [converting, setConverting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
@@ -87,21 +87,23 @@ export default function StoreRequestsPage() {
     setErrorMessage("");
     setSuccessMessage("");
 
-    const { error } = await supabase
-      .from("store_requests")
-      .update({
-        status,
-        owner_notes: ownerNotes.trim() || null,
-      })
-      .eq("id", selected.id);
+    try {
+      const { data, error } = await supabase
+        .from("store_requests")
+        .update({
+          status,
+          owner_notes: ownerNotes.trim() || null,
+        })
+        .eq("id", selected.id)
+        .select()
+        .single();
 
-    if (error) {
-      setErrorMessage("تعذر حفظ التعديلات. حاول مرة أخرى.");
-    } else {
+      if (error) throw error;
+
       const updatedRequest = {
         ...selected,
-        status,
-        owner_notes: ownerNotes.trim() || null,
+        status: data.status,
+        owner_notes: data.owner_notes,
       };
 
       setRequests((current) =>
@@ -111,10 +113,67 @@ export default function StoreRequestsPage() {
       );
 
       setSelected(updatedRequest);
+      setStatus(updatedRequest.status);
       setSuccessMessage("تم حفظ التعديلات بنجاح.");
+    } catch {
+      setErrorMessage("تعذر حفظ التعديلات. حاول مرة أخرى.");
+    } finally {
+      setSaving(false);
     }
+  }
 
-    setSaving(false);
+  async function convertToClient() {
+    if (!selected || selected.status === "rejected") return;
+
+    const confirmed = window.confirm(
+      "سيتم إنشاء عميل جديد وطلب مرتبط به اعتماداً على بيانات هذا الطلب. هل تريد المتابعة؟"
+    );
+
+    if (!confirmed) return;
+
+    setConverting(true);
+    setErrorMessage("");
+    setSuccessMessage("");
+
+    try {
+      const { data, error } = await supabase.rpc(
+        "convert_store_request_to_client_order",
+        {
+          p_request_id: selected.id,
+        }
+      );
+
+      if (error) throw error;
+
+      if (!data || data.length === 0) {
+        throw new Error("لم يتم إرجاع بيانات العميل والطلب.");
+      }
+
+      const updatedRequest = {
+        ...selected,
+        status: "converted",
+      };
+
+      setRequests((current) =>
+        current.map((request) =>
+          request.id === selected.id ? updatedRequest : request
+        )
+      );
+
+      setSelected(updatedRequest);
+      setStatus("converted");
+
+      setSuccessMessage(
+        "تم تحويل الطلب بنجاح. أُضيف العميل إلى صفحة العملاء والطلب إلى صفحة الطلبات."
+      );
+    } catch (error) {
+      console.error("Store request conversion error:", error);
+      setErrorMessage(
+        "تعذر تحويل الطلب. تأكد من اتصالك وحاول مرة أخرى."
+      );
+    } finally {
+      setConverting(false);
+    }
   }
 
   return (
@@ -279,8 +338,9 @@ export default function StoreRequestsPage() {
 
             <select
               value={status}
+              disabled={selected.status === "converted"}
               onChange={(event) => setStatus(event.target.value)}
-              className="w-full rounded-xl border p-3 outline-none focus:border-navy"
+              className="w-full rounded-xl border p-3 outline-none focus:border-navy disabled:bg-gray-100"
             >
               <option value="new">جديد</option>
               <option value="contacted">تم التواصل</option>
@@ -315,14 +375,31 @@ export default function StoreRequestsPage() {
             </p>
           )}
 
-          <button
-            type="button"
-            onClick={saveChanges}
-            disabled={saving}
-            className="mt-5 rounded-xl bg-navy px-6 py-3 font-medium text-white hover:bg-navy/90 disabled:opacity-50"
-          >
-            {saving ? "جاري الحفظ..." : "حفظ التعديلات"}
-          </button>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={saveChanges}
+              disabled={saving || converting}
+              className="rounded-xl bg-navy px-6 py-3 font-medium text-white hover:bg-navy/90 disabled:opacity-50"
+            >
+              {saving ? "جاري الحفظ..." : "حفظ التعديلات"}
+            </button>
+
+            {selected.status !== "rejected" && (
+              <button
+                type="button"
+                onClick={convertToClient}
+                disabled={saving || converting}
+                className="rounded-xl bg-green-700 px-6 py-3 font-medium text-white hover:bg-green-800 disabled:opacity-50"
+              >
+                {converting
+                  ? "جاري إنشاء العميل والطلب..."
+                  : selected.status === "converted"
+                    ? "التحقق من العميل والطلب"
+                    : "تحويل إلى عميل وإنشاء طلب"}
+              </button>
+            )}
+          </div>
         </div>
       )}
     </main>
